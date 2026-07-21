@@ -1,0 +1,49 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SmartStamp</title>
+
+    <!-- ✅ Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- ✅ Your CSS -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/SmartStamp.styles.css" asp-append-version="true" />
+</head>
+
+<body class="bg-gray-100">
+
+    <!-- HEADER -->
+    <header class="bg-white shadow">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between">
+            <a class="text-xl font-bold text-blue-600" asp-page="/Index">SmartStamp</a>
+
+            <div class="flex gap-6">
+                <a class="text-gray-700 hover:text-blue-600" asp-page="/Index">Home</a>
+                <a class="text-gray-700 hover:text-blue-600" asp-page="/Privacy">Privacy</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN -->
+    <div class="max-w-[1400px] mx-auto px-6 py-8">
+        @RenderBody()
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t mt-10">
+        <div class="max-w-7xl mx-auto px-4 py-4 text-sm text-gray-500">
+            © 2026 - SmartStamp - 
+            <a class="text-blue-600" asp-page="/Privacy">Privacy</a>
+        </div>
+    </footer>
+
+    <!-- JS -->
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

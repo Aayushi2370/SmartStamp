@@ -1,0 +1,31 @@
+@page
+@model Cosmos_Stamp.Pages.Customer.HistoryModel
+@{
+    Layout = "_Layout";
+}
+
+
+<h2>Payment History</h2>
+
+<table border="1" cellpadding="10">
+    <tr>
+        <th>Order Id</th>
+        <th>Date</th>
+        <th>Amount</th>
+        <th>Status</th>
+    </tr>
+
+@foreach (var item in Model.Payments)
+{
+    <tr>
+        <td>@item.OrderId</td>
+        <td>@item.CreatedAt.ToString("dd-MMM-yyyy")</td>
+        <td>₹@item.FinalAmount</td>
+        <td>@item.PaymentStatus</td>
+    </tr>
+}
+
+</table>
+
+<br />
+<a href="/Customer/Dashboard">Back</a>

@@ -1,0 +1,104 @@
+
+
+@page 
+@model Cosmos_Stamp.Pages.Customer.OrdersModel
+@{
+    Layout = "_Layout";
+}
+
+
+<h2>My Orders</h2>
+
+<table border="1" cellpadding="10" width="100%">
+    <tr>
+        <th>Order No</th>
+        <th>Date</th>
+        <th>Status</th>
+        <th>Total</th>
+        <th>Action</th>
+    </tr>
+
+@foreach (var item in Model.Orders)
+{
+    <tr>
+        <td>@(string.IsNullOrEmpty(item.OrderNumber) ? item.OrderId.ToString() : item.OrderNumber)</td>
+        <td>@item.CreatedAt.ToString("dd-MMM-yyyy")</td>
+        <td>@item.Status</td>
+        <td>₹@item.FinalAmount</td>
+        <td>
+            @if (!string.IsNullOrEmpty(item.OrderNumber))
+            {
+                <a href="/Receipt?orderNumber=@item.OrderNumber"
+                   target="_blank"
+                   style="color:#2563eb;font-weight:600;">
+                    View Receipt
+                </a>
+            }
+            else
+            {
+                <span>-</span>
+            }
+        </td>
+    </tr>
+}
+
+</table>
+
+<br />
+<a href="/Customer/Dashboard">Back</a>
+
+
+<button onclick="payNow(500)">Pay Now ₹500</button>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+function payNow(amount) {
+
+  
+    fetch("/create-order", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            amount: amount
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        var options = {
+            "key": "rzp_test_hp0QZGZXUKo8HV",
+            "amount": amount * 100,
+            "currency": "INR",
+            "name": "SmartStamp",
+            "description": "Order Payment",
+            "order_id": data.orderId,
+
+            handler: function (response) {
+
+                fetch("/api/payment/success", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        razorpay_payment_id: response.razorpay_payment_id
+                    })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    alert("Payment Successful ");
+                    window.location.reload();
+                });
+            }
+        };
+
+        var rzp = new Razorpay(options);
+        rzp.open();
+    });
+}
+
+
+</script>

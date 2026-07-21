@@ -1,0 +1,31 @@
+@page
+@model SmartStamp.Pages.Admin.LoginModel
+
+
+<h2>Admin Login</h2>
+
+<input type="text" id="username" placeholder="Username" />
+<input type="password" id="password" placeholder="Password" />
+
+<button onclick="login()">Login</button>
+
+<script>
+function login(){
+    const username = document.getElementById("username").value;
+    const password = document.getElementById("password").value;
+
+    fetch('/api/admin/login', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ username, password })
+    })
+    .then(res => res.json())
+    .then(res => {
+        if(res.success){
+            window.location.href = "/Admin/Dashboard";
+        } else {
+            alert("Invalid login");
+        }
+    });
+}
+</script>

@@ -1,0 +1,159 @@
+@page
+@model Cosmos_Stamp.Pages.Customer.DashboardModel
+@{
+    Layout = "_Layout";
+}
+
+<div class="main">
+
+    <!-- HEADER -->
+    <div class="header">
+        <h2>Welcome @Model.Username </h2>
+        <div>
+                <a href="/Customer/TrackOrder"
+           class="track-btn">
+
+            Track Your Order
+
+        </a>
+            <a href="/Customer/MyProfile" class="profile-btn"> My Profile</a>
+            <a href="/Index">⬅ Back to Home</a>
+        </div>
+    </div>
+
+    <!-- CARDS -->
+    <div class="cards">
+
+        <div class="card">
+            <h3>Status</h3>
+            <p class="active">Active</p>
+        </div>
+
+        <div class="card">
+            <h3>Quick Actions</h3>
+            <a href="/Customer/Orders"> Orders</a>
+            <a href="/Customer/History">Payments</a>
+            <a href="/Customer/MyProfile"> My Profile</a>  
+        </div>
+
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div class="notification-box">
+        <h3> Notifications</h3>
+
+        @if (Model.Notifications != null && Model.Notifications.Any())
+        {
+            foreach (var n in Model.Notifications)
+            {
+                <div class="note">
+                    <strong>@n.Title</strong>
+                    <p>@n.Message</p>
+                    <small>@n.CreatedAt.ToString("dd MMM yyyy hh:mm tt")</small>
+                </div>
+            }
+        }
+        else
+        {
+            <p>No notifications yet</p>
+        }
+
+        <a href="/Customer/AllNotifications">View All →</a>
+    </div>
+
+</div>
+
+<style>
+
+/* MAIN */
+.main{
+    padding:25px;
+    background:#f1f5f9;
+}
+
+/* HEADER */
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+}
+
+/* PROFILE BUTTON */
+.profile-btn{
+    margin-right:10px;
+    background:#2563eb;
+    color:white;
+    padding:8px 12px;
+    border-radius:6px;
+    text-decoration:none;
+}
+
+.profile-btn:hover{
+    background:#1d4ed8;
+}
+
+/* CARDS */
+.cards{
+    display:flex;
+    gap:20px;
+    margin-bottom:25px;
+}
+
+.card{
+    flex:1;
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 2px 6px rgba(0,0,0,0.1);
+}
+
+.card a{
+    display:block;
+    margin-top:8px;
+    color:#2563eb;
+    text-decoration:none;
+}
+
+.active{
+    color:green;
+    font-weight:bold;
+}
+
+/* NOTIFICATION */
+.notification-box{
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 2px 6px rgba(0,0,0,0.1);
+}
+
+.note{
+    border-bottom:1px solid #eee;
+    padding:10px 0;
+}
+
+.note:last-child{
+    border:none;
+}
+
+.note strong{
+    display:block;
+}
+
+.note small{
+    color:gray;
+}
+.track-btn{
+    margin-right:10px;
+    background:#16a34a;
+    color:white;
+    padding:8px 12px;
+    border-radius:6px;
+    text-decoration:none;
+}
+
+.track-btn:hover{
+    background:#15803d;
+}
+</style>

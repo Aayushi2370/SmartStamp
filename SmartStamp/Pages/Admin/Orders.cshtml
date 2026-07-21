@@ -1,0 +1,354 @@
+@page
+@model SmartStamp.Pages.Admin.OrdersModel
+@{
+    Layout = "_Layout";
+}
+
+<h2>Orders</h2>
+
+<!-- FILTER -->
+<input type="text"
+       id="search"
+       placeholder="Search mobile..."
+       onkeyup="loadOrders()" />
+
+<select id="statusFilter"
+        onchange="loadOrders()">
+
+    <option value="">All</option>
+
+    <option value="Pending">
+        Pending
+    </option>
+
+    <option value="Delivered">
+        Delivered
+    </option>
+
+</select>
+
+<br><br>
+
+<!-- TABLE -->
+<table border="1" width="100%">
+
+    <thead>
+
+        <tr>
+            <th>Order No</th>
+            <th>Name</th>
+            <th>Mobile</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+
+    </thead>
+
+    <tbody id="orderTable"></tbody>
+
+</table>
+
+<script>
+
+// =========================
+// LOAD ORDERS
+// =========================
+async function loadOrders(){
+
+    fetch('/api/admin/orders')
+
+    .then(res => res.json())
+
+    .then(data => {
+
+        let search =
+            document.getElementById("search")
+            .value
+            .toLowerCase();
+
+        let status =
+            document.getElementById("statusFilter")
+            .value;
+
+        let html = "";
+
+        data.forEach(o => {
+
+            let mobile =
+                o.user?.phoneNumber || "";
+
+            let rawName =
+                o.name || "-";
+
+            // SEARCH
+            if(
+                search &&
+                mobile &&
+                !mobile.toLowerCase().includes(search)
+            ){
+                return;
+            }
+
+            // STATUS FILTER
+            if(
+                status &&
+                o.status !== status &&
+                !(
+                    status === "Delivered" &&
+                    (
+                        o.status === "Out for Delivery" ||
+                        o.status === "OutForDelivery"
+                    )
+                )
+            ){
+                return;
+            }
+
+            html += `
+
+            <tr>
+
+                <td>${o.orderNumber}</td>
+
+                <td>${rawName}</td>
+
+                <td>${mobile || "N/A"}</td>
+
+                <td>₹${o.finalAmount}</td>
+
+                <td style="
+                font-weight:600;
+                color:
+                    ${o.status === 'Pending'
+                        ? 'red'
+                        : o.status === 'Processing'
+                        ? 'blue'
+                        : o.status === 'Out for Delivery'
+                        ? 'orange'
+                        : 'green'};
+            ">
+                ${o.status}
+            </td>
+
+    <td>
+
+       <!-- PRINT BUTTON -->
+${
+    o.status === "Pending"
+    ?
+    `
+    <button onclick="
+        updateStatus(
+            ${o.orderId},
+            'Processing',
+            this
+        );
+
+        setTimeout(() => {
+            printReceipt('${o.orderNumber}');
+        }, 500);
+    ">
+        Print
+    </button>
+    `
+    :
+    `
+    <button onclick="
+        printReceipt('${o.orderNumber}')
+    ">
+        Print
+    </button>
+    `
+}
+
+        <br><br>
+
+                <!-- STATUS -->
+                ${o.status === "Processing"
+        ? `
+        <button onclick="
+            updateStatus(
+                ${o.orderId},
+                'Out for Delivery',
+                this
+            )
+        ">
+            Out For Delivery
+        </button>
+        `
+        : ""}
+
+      ${o.status === "Out for Delivery"
+? `
+        <button onclick="
+            updateStatus(
+                ${o.orderId},
+                'Delivered',
+                this
+            )
+        ">
+            Delivered
+        </button>
+        `
+        : ""}
+
+        <br><br>
+
+        <!-- TRACKING -->
+        <input type="text"
+               id="track_${o.orderId}"
+               placeholder="Tracking No"
+               style="
+                    padding:6px;
+                    width:140px;
+                    margin-bottom:5px;
+               " />
+
+        <br>
+
+    <select id="courier_${o.orderId}">
+    <option value="porter">Porter</option>
+    </select>
+
+        <br><br>
+
+        <!-- SAVE TRACKING -->
+        <button onclick="saveTracking(${o.orderId})">
+            Save Tracking
+        </button>
+
+    </td>
+
+</tr>`;
+        });
+
+        document.getElementById("orderTable").innerHTML =
+            html;
+    });
+}
+
+// =========================
+// UPDATE STATUS
+// =========================
+function updateStatus(id, status, btn){
+
+    fetch(
+        `/api/admin/update-status?orderId=${id}&status=${encodeURIComponent(status)}`,
+        {
+            method: 'POST'
+        }
+    )
+
+    .then(res => {
+
+        if (!res.ok)
+            throw new Error("Server Error");
+
+        return res.json();
+    })
+
+    .then(data => {
+
+        console.log("DATA:", data);
+
+        let row =
+            btn.closest("tr");
+
+        let statusCell =
+            row.children[4];
+
+        // UPDATE STATUS
+        statusCell.innerHTML = status;
+
+        // REMOVE CLASSES
+        statusCell.classList.remove(
+            "status-pending",
+            "status-processing",
+            "status-delivery"
+        );
+
+        // ADD CLASS
+        if(status === "Pending"){
+
+            statusCell.classList.add(
+                "status-pending"
+            );
+        }
+
+        else if(status === "Processing"){
+
+            statusCell.classList.add(
+                "status-processing"
+            );
+        }
+
+        else{
+
+            statusCell.classList.add(
+                "status-delivery"
+            );
+        }
+
+        btn.disabled = true;
+
+        alert("Status Updated");
+
+loadOrders();
+    });
+}
+
+// =========================
+// SAVE TRACKING
+// =========================
+function saveTracking(orderId){
+
+    const tracking =
+        document.getElementById(
+            `track_${orderId}`
+        ).value;
+
+    const courier =
+        document.getElementById(
+            `courier_${orderId}`
+        ).value;
+
+    if(!tracking){
+
+        alert("Enter Tracking Number");
+
+        return;
+    }
+
+    fetch(
+        `/api/admin/save-tracking?orderId=${orderId}&trackingNumber=${tracking}&courier=${courier}`,
+        {
+            method: "POST"
+        }
+    )
+
+    .then(res => res.json())
+
+    .then(data => {
+
+        alert("Tracking Saved Successfully");
+    });
+}
+
+// =========================
+// PRINT RECEIPT
+// =========================
+function printReceipt(orderNumber){
+
+    window.open(
+        `/Receipt?orderNumber=${orderNumber}&from=admin`,
+        '_blank'
+    );
+}
+
+// =========================
+// PAGE LOAD
+// =========================
+window.onload = loadOrders;
+
+</script>

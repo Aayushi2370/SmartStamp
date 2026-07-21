@@ -1,0 +1,193 @@
+@page
+@model SmartStamp.Pages.Admin.DashboardModel
+
+@{
+    Layout = "_Layout";
+}
+
+<h2>Dashboard</h2>
+
+<!-- CARDS SAME -->
+<div class="dashboard-cards">
+
+    <div class="card">
+        <h4>Total Orders</h4>
+        <p id="orders">0</p>
+    </div>
+
+    <div class="card">
+        <h4>Total Users</h4>
+        <p id="users">0</p>
+    </div>
+
+    <div class="card">
+        <h4>Total Revenue</h4>
+        <p>₹<span id="revenue">0</span></p>
+    </div>
+
+    <div class="card">
+        <h4>Today Orders</h4>
+        <p id="today">0</p>
+    </div>
+
+</div>
+
+
+<hr/>
+
+<h3>Pending Orders</h3>
+
+<table border="1" width="100%">
+    <thead>
+        <tr>
+            <th>Order No</th>
+            <th>Name</th>
+            <th>Mobile</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody id="pendingTable"></tbody>
+</table>
+
+<style>
+.action-btn {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 6px;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}
+.complete-btn {
+    background: #2563eb;
+}
+.print-btn {
+    background: #16a34a;
+}
+.print-btn.print-pending {
+    background: #f59e0b;
+}
+.print-btn.print-done {
+    background: #6b7280;
+}
+</style>
+
+<script>
+
+// DASHBOARD DATA
+fetch('/api/admin/dashboard')
+.then(res => res.json())
+.then(data => {
+
+    document.getElementById("orders").innerText =
+        data.totalOrders;
+
+    document.getElementById("users").innerText =
+        data.totalUsers;
+
+    document.getElementById("revenue").innerText =
+        data.totalRevenue;
+
+    document.getElementById("today").innerText =
+        data.todayOrders;
+
+});
+
+// LOAD ONLY PENDING ORDERS
+function loadPending(){
+
+    fetch('/api/admin/orders')
+
+    .then(res => res.json())
+
+    .then(data => {
+
+        let html = "";
+
+        data.forEach(o => {
+
+            // ONLY PENDING
+            if(o.status !== "Pending")
+                return;
+
+            html += `
+
+            <tr>
+
+                <td>${o.orderNumber}</td>
+
+                <td>${o.name || ""}</td>
+
+                <td>${o.user?.phoneNumber || ""}</td>
+
+               <td>₹${o.finalAmount}</td>
+
+<td style="
+    font-weight:bold;
+    color:
+        ${o.status === 'Pending'
+            ? 'red'
+            : 'blue'};
+">
+    ${o.status}
+</td>
+
+<td>
+    <button class="action-btn complete-btn" onclick="completeOrder(${o.orderId})">
+        Complete
+    </button>
+    <br><br>
+    <button
+    class="action-btn print-btn"
+    onclick="printReceipt('${o.orderNumber}')">
+    Print
+</button>
+</td>
+
+            </tr>
+            `;
+        });
+
+        document.getElementById("pendingTable").innerHTML =
+            html;
+    });
+}
+
+function handlePrintStep(orderId, orderNumber, btn) {
+
+    printReceipt(orderNumber);
+
+}
+function printReceipt(orderNumber) {
+    window.open(
+        `/Receipt?orderNumber=${orderNumber}&from=admin`,
+        "_blank"
+    );
+}
+
+// COMPLETE -> PROCESSING
+function completeOrder(id){
+
+    fetch(
+        `/api/admin/update-status?orderId=${id}&status=Processing`,
+        {
+            method:'POST'
+        }
+    )
+
+    .then(res => res.json())
+
+    .then(() => {
+
+        alert("Order moved to Processing");
+
+        loadPending();
+    });
+}
+
+// PAGE LOAD
+window.onload = loadPending;
+
+</script>

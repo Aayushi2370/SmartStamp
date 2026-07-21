@@ -1,0 +1,375 @@
+@page
+@model Cosmos_Stamp.Pages.Customer.MyProfileModel
+@{
+    Layout = "_Layout";
+}
+
+<div class="profile-container">
+
+    <div class="profile-card">
+
+        <h2>My Profile</h2>
+
+        @if (TempData["msg"] != null)
+        {
+            <p class="success-msg">@TempData["msg"]</p>
+        }
+
+            <form method="post">
+            @Html.AntiForgeryToken()
+
+            <!-- IMPORTANT -->
+            <input type="hidden" asp-for="User.UserId" />
+            <input type="hidden" id="aadhaarWasVerified" value="@(Model.User?.IsAadhaarVerified == true ? "1" : "0")" />
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" asp-for="User.Name" />
+                </div>
+
+               <div class="form-group aadhaar-group">
+                <label>Aadhaar Number</label>
+                <div class="aadhaar-row">
+                    <input type="text"
+       id="aadhaarInput"
+       asp-for="User.AadhaarNumber"
+       maxlength="12"
+       inputmode="numeric"
+       placeholder="Enter 12-digit Aadhaar"
+          readonly="@(Model.User?.IsAadhaarVerified == true)" />
+                    <button type="button"
+                            id="btnVerifyAadhaar"
+                            class="btn-verify"
+                            @(Model.User?.IsAadhaarVerified == true ? "disabled" : null)>
+                        @(Model.User?.IsAadhaarVerified == true ? "Verified" : "Verify")
+                    </button>
+                </div>
+                <div id="aadhaarOtpBox" class="aadhaar-otp-box" style="display:none;">
+                    <input type="text"
+                           id="aadhaarOtp"
+                           maxlength="6"
+                           placeholder="Enter OTP from email" />
+                    <button type="button" id="btnConfirmAadhaar" class="btn-confirm-otp">
+                        Confirm OTP
+                    </button>
+                </div>
+                <p id="aadhaarMsg" class="aadhaar-msg"></p>
+                @if (Model.User?.IsAadhaarVerified == true)
+                {
+                    <span class="aadhaar-verified-badge">✓ Aadhaar Verified</span>
+                }
+            </div>
+
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input type="text" asp-for="User.PhoneNumber" />
+                </div>
+
+                <div class="form-group">
+                    <label>Date of Birth</label>
+                    <input type="date" asp-for="User.DateOfBirth" />
+                </div>
+
+            </div>
+
+            <button type="submit" class="btn-save">
+                Update Profile
+            </button>
+
+        </form>
+
+        <a href="/Customer/Dashboard" class="back-link">
+            ⬅ Back to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+<style>
+
+.profile-container{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:40px;
+}
+
+.profile-card{
+    width:600px;
+    background:#fff;
+    padding:30px;
+    border-radius:16px;
+    box-shadow:0 4px 20px rgba(0,0,0,0.08);
+}
+
+.profile-card h2{
+    margin-bottom:20px;
+    font-size:28px;
+}
+
+.form-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:15px;
+}
+
+.form-group{
+    display:flex;
+    flex-direction:column;
+}
+
+.form-group label{
+    font-size:14px;
+    margin-bottom:5px;
+    color:#555;
+    font-weight:600;
+}
+
+.form-group input{
+    padding:12px;
+    border-radius:10px;
+    border:1px solid #ccc;
+    transition:0.2s;
+    font-size:15px;
+}
+
+.form-group input:focus{
+    border-color:#2563eb;
+    outline:none;
+    box-shadow:0 0 0 3px rgba(37,99,235,0.15);
+}
+
+.btn-save{
+    margin-top:20px;
+    width:100%;
+    padding:14px;
+    background:#2563eb;
+    color:#fff;
+    border:none;
+    border-radius:10px;
+    font-size:16px;
+    font-weight:600;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+.btn-save:hover{
+    background:#1d4ed8;
+}
+
+.back-link{
+    display:block;
+    margin-top:15px;
+    text-decoration:none;
+    color:#555;
+    font-size:14px;
+}
+
+.success-msg{
+    background:#d1fae5;
+    color:#065f46;
+    padding:12px;
+    border-radius:10px;
+    margin-bottom:15px;
+    font-weight:600;
+}
+
+.aadhaar-row{
+    display:flex;
+    gap:8px;
+}
+
+.aadhaar-row input{
+    flex:1;
+}
+
+.btn-verify{
+    padding:12px 16px;
+    background:#16a34a;
+    color:#fff;
+    border:none;
+    border-radius:10px;
+    font-weight:600;
+    cursor:pointer;
+    white-space:nowrap;
+}
+
+.btn-verify:disabled{
+    background:#9ca3af;
+    cursor:not-allowed;
+}
+
+.aadhaar-otp-box{
+    display:flex;
+    gap:8px;
+    margin-top:8px;
+}
+
+.aadhaar-otp-box input{
+    flex:1;
+    padding:10px;
+    border-radius:10px;
+    border:1px solid #ccc;
+}
+
+.btn-confirm-otp{
+    padding:10px 14px;
+    background:#2563eb;
+    color:#fff;
+    border:none;
+    border-radius:10px;
+    font-weight:600;
+    cursor:pointer;
+    white-space:nowrap;
+}
+
+.aadhaar-msg{
+    margin-top:6px;
+    font-size:13px;
+    min-height:18px;
+}
+
+.aadhaar-msg.error{ color:#dc2626; }
+.aadhaar-msg.success{ color:#16a34a; }
+
+.aadhaar-verified-badge{
+    display:inline-block;
+    margin-top:6px;
+    padding:4px 10px;
+    background:#d1fae5;
+    color:#065f46;
+    border-radius:6px;
+    font-size:13px;
+    font-weight:600;
+}
+
+@@media(max-width:768px){
+
+    .profile-card{
+        width:100%;
+    }
+
+    .form-grid{
+        grid-template-columns:1fr;
+    }
+}
+
+</style>
+
+<script>
+const aadhaarInput = document.getElementById("aadhaarInput");
+const btnVerify = document.getElementById("btnVerifyAadhaar");
+const otpBox = document.getElementById("aadhaarOtpBox");
+const aadhaarOtp = document.getElementById("aadhaarOtp");
+const btnConfirm = document.getElementById("btnConfirmAadhaar");
+const aadhaarMsg = document.getElementById("aadhaarMsg");
+
+function showAadhaarMsg(text, type) {
+    aadhaarMsg.innerText = text;
+    aadhaarMsg.className = "aadhaar-msg " + (type || "");
+}
+
+function getAadhaar() {
+    return (aadhaarInput?.value || "").trim();
+}
+
+if (btnVerify) {
+    btnVerify.addEventListener("click", async function () {
+        const aadhaar = getAadhaar();
+
+        if (!/^\d{12}$/.test(aadhaar)) {
+            showAadhaarMsg("Enter a valid 12-digit Aadhaar number", "error");
+            return;
+        }
+
+        btnVerify.disabled = true;
+        btnVerify.innerText = "Sending...";
+
+        try {
+            const res = await fetch("/api/customer/aadhaar/send-otp", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ aadhaarNumber: aadhaar })
+            });
+
+            const data = await res.json();
+
+            if (!res.ok) {
+                showAadhaarMsg(data.message || "Failed to send OTP", "error");
+                btnVerify.disabled = false;
+                btnVerify.innerText = "Verify";
+                return;
+            }
+
+            otpBox.style.display = "flex";
+            showAadhaarMsg(data.message || "OTP sent to your email", "success");
+            btnVerify.innerText = "OTP Sent";
+        } catch {
+            showAadhaarMsg("Network error. Try again.", "error");
+            btnVerify.disabled = false;
+            btnVerify.innerText = "Verify";
+        }
+    });
+}
+
+if (btnConfirm) {
+    btnConfirm.addEventListener("click", async function () {
+        const aadhaar = getAadhaar();
+        const otp = (aadhaarOtp?.value || "").trim();
+
+        if (!/^\d{12}$/.test(aadhaar)) {
+            showAadhaarMsg("Enter a valid 12-digit Aadhaar number", "error");
+            return;
+        }
+
+        if (!/^\d{6}$/.test(otp)) {
+            showAadhaarMsg("Enter the 6-digit OTP", "error");
+            return;
+        }
+
+        btnConfirm.disabled = true;
+        btnConfirm.innerText = "Verifying...";
+
+        try {
+            const res = await fetch("/api/customer/aadhaar/verify-otp", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ aadhaarNumber: aadhaar, otp: otp })
+            });
+
+            const data = await res.json();
+
+            if (!res.ok) {
+                showAadhaarMsg(data.message || "Verification failed", "error");
+                btnConfirm.disabled = false;
+                btnConfirm.innerText = "Confirm OTP";
+                return;
+            }
+
+            showAadhaarMsg(data.message || "Aadhaar verified", "success");
+            btnVerify.innerText = "Verified";
+            btnVerify.disabled = true;
+            otpBox.style.display = "none";
+
+            setTimeout(() => window.location.reload(), 800);
+        } catch {
+            showAadhaarMsg("Network error. Try again.", "error");
+            btnConfirm.disabled = false;
+            btnConfirm.innerText = "Confirm OTP";
+        }
+    });
+}
+
+aadhaarInput?.addEventListener("input", function () {
+    if (btnVerify) {
+        btnVerify.disabled = false;
+        btnVerify.innerText = "Verify";
+    }
+    document.getElementById("aadhaarWasVerified").value = "0";
+    const badge = document.querySelector(".aadhaar-verified-badge");
+    if (badge) badge.style.display = "none";
+});
+</script>

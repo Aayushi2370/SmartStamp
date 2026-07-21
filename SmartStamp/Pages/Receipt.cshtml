@@ -1,0 +1,323 @@
+@page
+@model ReceiptModel
+
+@{
+    var isAdmin = Request.Query["from"] == "admin";
+}
+
+<div class="receipt-container">
+
+    <!-- HEADER -->
+    <div class="receipt-header">
+        <div>
+            <h2 class="brand">STAMP URGENT</h2>
+            <p class="tagline">Premium Rubber Stamps | Fast Delivery</p>
+        </div>
+
+        <!-- Dynamic Heading -->
+        <h1>@(isAdmin ? "ORDER DETAILS" : "ORDER RECEIPT")</h1>
+    </div>
+
+    <!-- ORDER INFO -->
+    <div class="info-row">
+        <p><b>Order No:</b> <span id="orderNo"></span></p>
+        <p><b>Order Date:</b> <span id="orderDate"></span></p>
+    </div>
+
+    <div class="info-row">
+        <p><b>GST No:</b> 08ATAPJ1444L1ZQ</p>
+    </div>
+
+    <!-- CUSTOMER -->
+    <div class="customer-box">
+        <p><b>Customer Name:</b> <span id="name"></span></p>
+        <p><b>Phone No:</b> <span id="mobile"></span></p>
+        <p><b>Delivery Address:</b> <span id="address"></span></p>
+    </div>
+
+    <!-- PRODUCT -->
+    <table class="product-table">
+        <thead>
+            <tr>
+                <th>S.No.</th>
+                <th>Product</th>
+                <th>Qty</th>
+
+               
+                @if(!isAdmin)
+                {
+                    <th>Rate</th>
+                }
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr>
+                <td>1</td>
+                <td>
+                    Custom Stamp <br/>
+                    <small id="size"></small>
+                    <br/><br/>
+                    <img id="stampImg"
+     style="
+        width:120px;
+        margin-top:10px;
+        display:none;
+        border-radius:8px;
+     " />
+                </td>
+                <td id="qty"></td>
+
+                
+                @if(!isAdmin)
+                {
+                    <td>₹400</td>
+                }
+            </tr>
+        </tbody>
+    </table>
+
+   
+    @if(!isAdmin)
+    {
+        <div class="summary">
+            <p>Subtotal: ₹<span id="subtotal"></span></p>
+            <p>Delivery Charges: ₹50</p>
+            <p>CGST @@9%: ₹<span id="cgst"></span></p>
+            <p>IGST @@18%: ₹<span id="igst"></span></p>
+
+            <h2 class="total">Grand Total: ₹<span id="grand"></span></h2>
+        </div>
+    }
+
+    <p class="footer">This is a computer generated receipt.</p>
+
+</div>
+
+<button onclick="downloadReceipt()" style="margin-top:20px; padding:10px 20px; background:#1d4ed8; color:#fff; border:none; border-radius:6px;">
+    Download Receipt
+</button>
+
+<style>
+body{
+    background:#f3f4f6;
+}
+
+.receipt-container{
+    max-width:800px;
+    margin:30px auto;
+    background:#fff;
+    padding:25px;
+    border-radius:12px;
+    font-family:Verdana;
+    box-shadow:0 0 15px rgba(0,0,0,0.1);
+}
+
+.receipt-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-bottom:2px solid #eee;
+    padding-bottom:10px;
+}
+
+.brand{
+    color:#1d4ed8;
+}
+
+.tagline{
+    font-size:14px;
+    color:#555;
+}
+
+.info-row{
+    display:flex;
+    justify-content:space-between;
+    margin-top:15px;
+}
+
+.customer-box{
+    margin-top:15px;
+    line-height:1.6;
+}
+
+.product-table{
+    width:100%;
+    margin-top:20px;
+    border-collapse:collapse;
+}
+
+.product-table th{
+    background:#f9fafb;
+    padding:10px;
+}
+
+.product-table td{
+    border-bottom:1px solid #ddd;
+    padding:10px;
+}
+
+.summary{
+    margin-top:20px;
+    text-align:right;
+    line-height:1.8;
+}
+
+.total{
+    background:#1d4ed8;
+    color:#fff;
+    padding:12px;
+    border-radius:8px;
+    margin-top:10px;
+}
+
+.footer{
+    text-align:center;
+    margin-top:20px;
+    color:#555;
+}
+.receipt-container{
+    content-visibility: auto;
+}
+#stampImg{
+    width:120px;
+    height:120px;
+
+    object-fit:contain;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+</style>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", async function(){
+    document.body.style.cursor = "default";
+
+    const params = new URLSearchParams(window.location.search);
+
+    const orderNumber = params.get("orderNumber");
+    const isAdmin = params.get("from") === "admin";
+
+    let data = null;
+
+    // =========================
+    // ADMIN RECEIPT
+    // =========================
+    if(isAdmin && orderNumber){
+
+        const res = await fetch(
+            `/api/admin/order-by-number?orderNumber=${orderNumber}`
+        );
+
+        if(res.ok){
+            data = await res.json();
+        }
+    }
+
+    // =========================
+    // CUSTOMER RECEIPT (by order number from DB)
+    // =========================
+    else if(orderNumber){
+
+        const res = await fetch(
+            `/api/customer/order-by-number?orderNumber=${orderNumber}`
+        );
+
+        if(res.ok){
+            data = await res.json();
+        }
+    }
+
+    // =========================
+    // CUSTOMER RECEIPT (just placed order)
+    // =========================
+    else{
+
+        data = JSON.parse(
+            localStorage.getItem("orderData")
+        );
+    }
+
+    if(!data){
+        document.body.innerHTML = "No Order Found";
+        return;
+    }
+
+    document.getElementById("orderNo").innerText =
+        data.orderNumber || "N/A";
+
+    document.getElementById("orderDate").innerText =
+        new Date(
+            data.createdAt || new Date()
+        ).toLocaleDateString();
+
+    document.getElementById("name").innerText =
+        data.customerName || data.name || "N/A";
+
+    document.getElementById("mobile").innerText =
+        data.mobile || "N/A";
+
+    document.getElementById("address").innerText =
+        data.address || "N/A";
+
+    document.getElementById("qty").innerText =
+        data.quantity || 1;
+
+    let subtotal =
+        (data.finalAmount || data.totalAmount || 0) - 50;
+
+    let cgst = Math.round(subtotal * 0.09);
+    let igst = Math.round(subtotal * 0.18);
+
+    const subtotalEl = document.getElementById("subtotal");
+    const cgstEl = document.getElementById("cgst");
+    const igstEl = document.getElementById("igst");
+    const grandEl = document.getElementById("grand");
+
+    if(subtotalEl) subtotalEl.innerText = subtotal;
+    if(cgstEl) cgstEl.innerText = cgst;
+    if(igstEl) igstEl.innerText = igst;
+
+    if(grandEl){
+        grandEl.innerText =
+            data.finalAmount || data.totalAmount || 0;
+    }
+
+    // =========================
+    // STAMP IMAGE
+    // =========================
+  const stampImg = document.getElementById("stampImg");
+
+if(
+    data.image &&
+    data.image !== "null" &&
+    data.image.trim() !== ""
+){
+
+    // BASE64 IMAGE
+    if(data.image.startsWith("data:image")){
+        stampImg.src = data.image;
+    }
+
+    // NORMAL IMAGE PATH
+    else{
+        stampImg.src = "/" + data.image.replace(/^\/+/, '');
+    }
+
+    stampImg.style.display = "block";
+}
+else{
+    stampImg.style.display = "none";
+}
+
+});
+
+function downloadReceipt(){
+    window.print();
+    
+}
+
+</script>

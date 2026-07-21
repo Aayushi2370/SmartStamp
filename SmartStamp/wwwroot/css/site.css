@@ -1,0 +1,26 @@
+body {
+    font-family: Arial;
+}
+
+.confirm-btn {
+    background: #6b7280;
+    color: white;
+}
+
+.switch input:checked + .slider {
+    background: #6b7280;
+}
+
+.total {
+    background: #6b7280;
+}
+
+button {
+    background: #6b7280;
+    color: white;
+}
+
+
+
+
+

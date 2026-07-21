@@ -1,0 +1,30 @@
+@page
+@model Cosmos_Stamp.Pages.Admin.PaymentsModel
+@{
+    Layout = "_Layout";
+}
+
+<h2>Payment History</h2>
+
+<table border="1" cellpadding="10" width="100%">
+<tr>
+    <th>Order Id</th>
+    <th>Name</th>
+    <th>Phone</th>
+    <th>Amount</th>
+    <th>Status</th>
+    <th>Date</th>
+</tr>
+
+@foreach (var item in Model.Payments)
+{
+<tr>
+    <td>@item.OrderId</td>
+    <td>@item.Name</td>
+    <td>@item.Phone</td>
+    <td>₹@item.Amount</td>
+    <td>@item.PaymentStatus</td>
+    <td>@item.Date</td>
+</tr>
+}
+</table>

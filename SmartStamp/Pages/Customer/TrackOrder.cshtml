@@ -1,0 +1,103 @@
+@page
+@model Cosmos_Stamp.Pages.Customer.TrackOrderModel
+
+<h2>Track Your Order</h2>
+
+<div style="margin-top:20px;">
+
+    <input type="text"
+           id="trackingNo"
+           placeholder="Enter Tracking Number"
+           style="
+                padding:10px;
+                width:300px;
+           " />
+
+    <button onclick="trackOrder()"
+            style="
+                padding:10px 20px;
+                background:#2563eb;
+                color:white;
+                border:none;
+                cursor:pointer;
+            ">
+        Track
+    </button>
+
+</div>
+
+<br>
+
+<div id="result"></div>
+
+<script>
+
+async function trackOrder(){
+
+    const tracking =
+        document.getElementById("trackingNo").value;
+
+    if(!tracking){
+
+        alert("Enter Tracking Number");
+
+        return;
+    }
+
+    const res = await fetch(
+        `/api/customer/track?tracking=${tracking}`
+    );
+
+    const result =
+        document.getElementById("result");
+
+    if(!res.ok){
+
+        result.innerHTML = `
+            <h3 style="color:red;">
+                Tracking Not Found
+            </h3>
+        `;
+
+        return;
+    }
+
+    const data = await res.json();
+
+    result.innerHTML = `
+
+        <div style="
+            background:#fff;
+            padding:20px;
+            border-radius:10px;
+            box-shadow:0 2px 10px rgba(0,0,0,0.1);
+            width:400px;
+        ">
+
+            <h3>Order Found </h3>
+
+            <p>
+                <b>Order Number:</b>
+                ${data.orderNumber}
+            </p>
+
+            <p>
+                <b>Status:</b>
+                ${data.status}
+            </p>
+
+            <p>
+                <b>Courier:</b>
+                ${data.courier}
+            </p>
+
+            <p>
+                <b>Tracking No:</b>
+                ${data.tracking}
+            </p>
+
+        </div>
+    `;
+}
+
+</script>

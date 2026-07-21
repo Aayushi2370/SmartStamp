@@ -1,0 +1,37 @@
+@page
+@model Cosmos_Stamp.Pages.Admin.CustomersModel
+@{
+    Layout = "_Layout";
+}
+
+<h2>Customer List</h2>
+
+<table border="1" cellpadding="10" width="100%">
+<tr>
+    <th>User Id</th>
+    <th>Name</th>
+    <th>Username</th>
+    <th>Email</th>          <!-- ✅ NEW -->
+    <th>Phone</th>
+    <th>Date of Birth</th>  <!-- ✅ NEW -->
+    <th>Total Orders</th>
+    <th>Last Order Date</th>
+    <th>Status</th>
+</tr>
+
+@foreach (var item in Model.Customers)
+{
+<tr>
+    <td>@item.UserId</td>
+    <td>@item.Name</td>
+    <td>@item.Username</td>
+    <td>@item.Email</td>          <!-- ✅ NEW -->
+    <td>@item.Phone</td>
+    <td>@item.DateOfBirth</td>    <!-- ✅ NEW -->
+    <td>@item.TotalOrders</td>
+    <td>@item.LastDate</td>
+    <td>@item.Status</td>
+</tr>
+}
+
+</table>

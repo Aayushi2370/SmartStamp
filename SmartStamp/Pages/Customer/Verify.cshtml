@@ -1,0 +1,37 @@
+@page
+@model VerifyModel
+
+<div style="max-width:400px;margin:80px auto;padding:25px;border-radius:12px;
+box-shadow:0 0 10px rgba(0,0,0,0.1);background:#fff;text-align:center;">
+
+    <h2 style="margin-bottom:20px;"> Email Verification</h2>
+
+    <form method="post">
+        @Html.AntiForgeryToken()
+
+        <input type="email" name="Email" placeholder="Enter your email"
+               value="@Model.Email"
+               style="width:100%;padding:10px;margin-bottom:10px;border-radius:6px;border:1px solid #ccc;" required />
+
+        @if (!Model.IsOtpSent)
+        {
+            <button type="submit" name="action" value="send"
+                    style="width:100%;padding:10px;background:#007bff;color:#fff;border:none;border-radius:6px;">
+                Send OTP
+            </button>
+        }
+        else
+        {
+            <input type="text" name="Otp" placeholder="Enter OTP"
+                   style="width:100%;padding:10px;margin-bottom:10px;border-radius:6px;border:1px solid #ccc;" required />
+
+            <button type="submit" name="action" value="verify"
+                    style="width:100%;padding:10px;background:#28a745;color:#fff;border:none;border-radius:6px;">
+                Verify OTP
+            </button>
+        }
+
+    </form>
+
+    <p style="color:red;margin-top:10px;">@Model.Error</p>
+</div>

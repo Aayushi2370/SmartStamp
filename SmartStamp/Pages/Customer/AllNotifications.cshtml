@@ -1,0 +1,13 @@
+@page
+@model Cosmos_Stamp.Pages.Customer.AllNotificationsModel
+
+<h2>All Notifications </h2>
+
+@foreach (var n in Model.Notifications)
+{
+    <div class="notification">
+        <strong>@n.Title</strong>
+        <p>@n.Message</p>
+        <small>@n.CreatedAt.ToString("f")</small>
+    </div>
+}

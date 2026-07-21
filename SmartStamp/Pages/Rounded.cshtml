@@ -1,0 +1,1225 @@
+@page
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+@model IndexModel
+@{
+    
+    ViewData["Title"] = "Rounded Stamp";
+}
+
+<div class="main-container">
+
+   
+
+    <!-- LEFT GUIDE -->
+ <div class="guide-panel">
+
+    <h4>Stamp Guide</h4>
+
+    <h5>Round Sizes</h5>
+
+    <table class="guide-table">
+        <tr>
+            <th>Code</th>
+            <th>Mount Size</th>
+        </tr>
+
+        <tr><td>6330</td><td>30 × 30</td></tr>
+        @* <tr><td>6340</td><td>40 × 40</td></tr>
+        <tr><td>6330</td><td>30 × 30</td></tr> *@
+    </table>
+
+</div>
+
+    <!-- CENTER CONTROL -->
+    <div class="control-panel">
+        <h2>Rounded Stamp</h2>
+
+        <!-- SIZE -->
+    <div class="section">
+    <label>Stamp Size</label>
+
+    <div class="dropdown">
+        <button id="dropdownBtn" onclick="toggleDropdown()">
+            Select Size
+        </button>
+
+        <div id="dropdownList" class="dropdown-list"></div>
+    </div>
+</div>
+
+        <!-- LANGUAGE -->
+        <div class="section">
+            <label>Language</label>
+            <select id="languageSelect" onchange="updatePreview()">
+                <option value="english">English</option>
+                <option value="hindi">Hindi</option>
+            </select>
+        </div>
+
+        <!-- TITLE -->
+        <div class="section">
+            <label>Title</label>
+            <input type="text" id="titleInput" />
+        </div>
+
+        <!-- ADDITIONAL -->
+        <div class="section">
+            
+            <label>Center Line</label>
+            <input type="text" id="centerInput"  />
+        </div>
+
+        <!-- SIGNATURE -->
+        <div class="section">
+            <label>Signature</label>
+            <input type="text" id="signInput" />
+        </div>
+
+        
+
+    </div>
+
+    <!-- RIGHT PREVIEW -->
+    <div class="preview-panel">
+        <h3>Preview</h3>
+
+        <div class="preview-box">
+<div id="stamp" class="stamp round">
+
+<svg viewBox="0 0 220 220" class="seal-svg">
+
+    <!-- OUTER CIRCLE -->
+  <!-- OUTER CIRCLE -->
+<circle cx="110" cy="110"
+        r="80"
+        fill="none"
+        stroke="#d14f6a"
+        stroke-width="3"/>
+
+<!-- INNER CIRCLE -->
+<circle cx="110" cy="110"
+        r="58"
+        fill="none"
+        stroke="#d14f6a"
+        stroke-width="2"/>
+
+<defs>
+
+   <path id="circlePath"
+      d="M 42,110 A 68,68 0 0,1 178,110"/>
+
+<path id="bottomPath"
+      d="M 42,110 A 68,68 0 0,0 178,110"/>
+
+</defs>
+    <!-- TOP TITLE -->
+  
+<text id="topCircleText"
+      font-size="9"
+      font-weight="700"
+      fill="#000">
+
+    <textPath
+        id="topText"
+        href="#circlePath"
+        startOffset="50%"
+        text-anchor="middle">
+    </textPath>
+
+
+
+
+</text>
+
+    <!-- BOTTOM TEXT -->
+    <text id="bottomCircleText"
+      font-size="8"
+      font-weight="700"
+      fill="#000">
+
+    <textPath
+        id="bottomText"
+        href="#bottomPath"
+        startOffset="50%"
+        text-anchor="middle">
+    </textPath>
+
+</text>
+
+  
+
+</svg>
+
+
+            <!--  INNER TEXT -->
+            <div class="inner-text" id="middleText"></div>
+
+           </div>
+
+        <div id="previewCenterGuide">
+
+    <div class="guide-img-box">
+        <img id="guidePreviewImage"
+             src="/images/26X26.png"
+             alt="Guide">
+    </div>
+
+</div>
+
+<!-- BUTTONS ALAG KAR DO -->
+<div class="button-group">
+
+    <button onclick="generateStamp()"
+            class="generate-btn preview-btn">
+        Generate Stamp
+    </button>
+
+    <a href="javascript:void(0)"
+       class="order-btn"
+       id="orderBtn"
+       onclick="placeOrder()">
+        Order Now
+    </a>
+
+    <button onclick="resetStamp()"
+            class="reset-btn">
+        Reset
+    </button>
+
+</div>
+
+    
+
+</div>
+
+</div>
+
+
+
+</div>
+             
+
+<style>
+body {
+    margin:0;
+    font-family: Verdana;
+    background:#f5f6fa;
+}
+
+/* LAYOUT */
+/* ===== MAIN LAYOUT ===== */
+.main-container {
+    display: grid;
+    grid-template-columns: 1fr 2fr 2fr;
+    gap: 30px;
+    padding: 20px;
+}
+
+
+
+
+/* ===== PREVIEW GUIDE IMAGE ===== */
+
+.preview-center-guide{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:20px;
+   
+}
+.preview-center-guide .guide-img-box{
+
+    width: 220px;
+
+    background: #fff;
+
+    border-radius: 18px;
+
+    padding: 14px;
+
+    box-shadow: 0 4px 14px rgba(0,0,0,.15);
+}
+
+.preview-center-guide .guide-img-box img{
+
+    width: 100%;
+
+    display: block;
+
+    border-radius: 10px;
+}
+
+
+
+.guide-img-box{
+    width:180px;
+}
+
+.guide-img-box img{
+    width:100%;
+    display:block;
+}
+
+
+
+/* HIDE CLASS */
+
+.hidden{
+    display:none !important;
+}
+/* ===== PANELS ===== */
+.guide-panel,
+.control-panel,
+.preview-panel {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    transition: 0.3s;
+}
+
+/* HOVER */
+.guide-panel:hover,
+.control-panel:hover,
+.preview-panel:hover {
+    transform: translateY(-3px);
+}
+
+/* LEFT GUIDE */
+.guide-panel {
+    min-width: 220px;
+    text-align: center;
+}
+
+/* ===== TITLES ===== */
+.control-panel h2 {
+    font-size: 22px;
+    margin-bottom: 15px;
+}
+
+.guide-panel h4 {
+    font-size: 20px;
+    margin-bottom: 12px;
+    font-weight: 600;
+}
+
+.guide-panel h5 {
+    font-size: 14px;
+    margin-bottom: 8px;
+    text-align: left;
+}
+
+/* ===== TABLE ===== */
+.guide-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.guide-table th {
+    background: #2563eb;
+    color: #fff;
+
+    padding: 6px;
+}
+
+.guide-table td {
+    border: 1px solid #eee;
+    padding: 6px;
+    text-align: center;
+}
+
+/* ===== INPUT ===== */
+.section {
+    margin-bottom: 15px;
+}
+
+.section input,
+.section select {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1.5px solid #ddd;
+    font-size: 14px;
+    transition: 0.25s;
+}
+
+/* FOCUS */
+.section input:focus,
+.section select:focus {
+    border-color: #2563eb;
+    background: #fff;
+    outline: none;
+    box-shadow: 0 0 0 2px #2563eb;
+    caret-color: black;
+}
+
+/* ===== PREVIEW ===== */
+.preview-box{
+
+    height:420px;
+
+    border-radius:14px;
+
+    background:#f9fafb;
+
+    position:relative;
+
+    display:flex;
+
+    flex-direction:column;
+
+    align-items:center;
+
+    justify-content:flex-start;
+
+    padding-top:40px;
+
+    overflow:hidden;
+}
+/* ===== STAMP ===== */
+.stamp {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    font-weight: bold;
+    font-size: 12px;
+}
+
+
+
+/* SVG */
+.seal-svg {
+    width: 100%;
+    height: 100%;
+}
+
+
+
+/* ROUND STAMP */
+.stamp.round {
+    position: relative;
+
+    width: 140px;
+    height: 140px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}.inner-text{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+
+    width:120px;
+    height:40px;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    text-align:center;
+
+    color:#d14f6a;
+
+    font-size:20px;
+    font-weight:700;
+
+    letter-spacing:1px;
+    line-height:1;
+
+    text-transform:uppercase;
+
+    white-space:nowrap;      /* ek line me rakhega */
+    overflow:hidden;
+    text-overflow:ellipsis;
+
+    word-break:normal;       /* break-word hata do */
+}
+#topCircleText,
+#bottomText{
+    dominant-baseline:middle;
+    text-transform:uppercase;
+    font-family:Arial,sans-serif;
+}
+#bottomText{
+    dominant-baseline: middle;
+    text-transform: capitalize;
+}
+/* ===== DROPDOWN ===== */
+.dropdown {
+    position: relative;
+}
+
+#dropdownBtn {
+
+    width: 100%;
+
+    padding: 12px;
+
+    border-radius: 10px;
+
+    border: 1.5px solid #dcdcdc;
+
+    background: #ffffff;
+
+    color: #111827;
+
+    font-size: 14px;
+
+    font-weight: 500;
+
+    cursor: pointer;
+
+    text-align: left;
+
+    transition: 0.25s ease;
+}
+
+/* HOVER */
+#dropdownBtn:hover {
+
+    border-color: #2563eb;
+
+    background: #f9fafb;
+}
+
+/* FOCUS */
+#dropdownBtn:focus {
+
+    outline: none;
+
+    border-color: #2563eb;
+
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+}
+
+/* LIST */
+.dropdown-list {
+    display: none;
+    position: absolute;
+    width: 100%;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    max-height: 200px;
+    overflow: auto;
+    z-index: 1000;
+}
+
+/* TABLE */
+.dropdown-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.dropdown-table th {
+    background: #2563eb;
+    color: #fff;
+
+    padding: 5px;
+}
+
+.dropdown-table td {
+    padding: 5px;
+    border: 1px solid #eee;
+    cursor: pointer;
+}
+
+.dropdown-table tr:hover {
+    background: #f1f1f1;
+}
+
+/* ===== BUTTONS ===== */
+/* ===== PREVIEW BOX ===== */
+.preview-box {
+
+    height: 420px;
+
+    border-radius: 14px;
+
+    background: #f9fafb;
+
+    position: relative;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: flex-start;
+
+    padding-top: 40px;
+
+    overflow: hidden;
+}
+
+/* ===== STAMP ===== */
+.stamp.round {
+
+    width: 180px;
+    height: 180px;
+
+    margin-top: 0px;
+
+    position: relative;
+     display:none;
+
+    top: -10px;
+}
+
+
+
+/* ===== COMMON BUTTON ===== */
+.generate-btn,
+.order-btn,
+.reset-btn {
+
+    height: 58px;
+
+    border: none;
+
+    border-radius: 16px;
+
+    color: white;
+
+    font-size: 15px;
+
+    font-weight: 500;
+
+    cursor: pointer;
+
+    text-decoration: none;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    transition: 0.25s ease;
+
+    box-shadow: 0 4px 10px rgba(0,0,0,0.18);
+}
+
+/* ===== GENERATE BUTTON ===== */
+.generate-btn {
+
+    flex: 1.5;
+
+    background: linear-gradient(to bottom, #4f7dff, #1d4ed8);
+}
+
+
+.generate-btn,
+.order-btn,
+.reset-btn {
+
+    height: 58px;
+    border: none;
+    border-radius: 16px;
+
+    white-space: nowrap;   /* important */
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0 20px;
+}
+.generate-btn{
+    min-width: 170px;
+    height: 58px;
+
+    white-space: nowrap;   /* text break nahi hoga */
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0 20px;
+}
+
+/* ===== ORDER BUTTON ===== */
+/* ===== ORDER BUTTON ===== */
+.order-btn{
+
+    min-width: 150px;
+
+    height: 58px;
+
+    padding: 0 24px;
+
+    border: none;
+
+    border-radius: 16px;
+
+    background: linear-gradient(to bottom, #4f7dff, #1d4ed8);
+
+    color: #ffffff;
+
+    font-size: 16px;
+
+    font-weight: 600;
+
+    text-decoration: none;
+
+    display: none;
+
+    align-items: center;
+
+    justify-content: center;
+
+    text-align: center;
+
+    white-space: nowrap;
+
+    line-height: 1;
+
+    box-shadow:
+        0 4px 12px rgba(37,99,235,0.35),
+        inset 0 1px 1px rgba(255,255,255,0.25);
+
+    transition: all 0.25s ease;
+}
+.order-btn{
+    display:none;
+}
+/* HOVER */
+.order-btn:hover{
+
+    transform: translateY(-2px);
+
+    filter: brightness(1.05);
+
+    box-shadow:
+        0 6px 16px rgba(37,99,235,0.45),
+        inset 0 1px 1px rgba(255,255,255,0.25);
+}
+
+/* ===== RESET BUTTON ===== */
+.reset-btn {
+
+    width: 140px;
+
+    background: linear-gradient(to bottom, #e53935, #b71c1c);
+}
+
+/* ===== HOVER ===== */
+.generate-btn:hover,
+.order-btn:hover,
+.reset-btn:hover {
+
+    transform: translateY(-2px);
+
+    filter: brightness(1.05);
+}
+/* ===== DISABLED ===== */
+.disabled-field {
+    background: #f1f1f1 !important;
+    color: #777 !important;
+    cursor: not-allowed;
+}
+#bottomText {
+    dominant-baseline: middle;
+    letter-spacing: 1;
+}
+
+
+#topCircleText{
+    font-family: Arial, sans-serif;
+}
+
+.preview-center-guide{
+    z-index: 20;
+}
+
+.stamp.round{
+    position:relative;
+    width:220px;
+    height:220px;
+}
+.button-group{
+
+    position:absolute;
+
+    bottom:30px;
+
+    left:50%;
+
+    transform:translateX(-50%);
+
+    display:flex;
+
+    gap:15px;
+
+    z-index:100;
+}
+</style>
+
+<script>
+
+    let selectedSize = null;
+let isStampGenerated = false;
+
+      const roundSizes = [
+    { sno:9, code:"6330", type:"R", mount:"30x30", matter:"26x26" },
+    @* { sno:10, code:"6340", type:"Q", mount:"40x40", matter:"36x36" },
+    { sno:11, code:"6330", type:"Pocket R", mount:"30x30", matter:"26x26" } *@
+];
+
+function renderDropdown() {
+
+    const list = document.getElementById("dropdownList");
+
+    list.innerHTML = "";
+
+    const table = document.createElement("table");
+    table.className = "dropdown-table";
+
+    table.innerHTML = `
+        <tr>
+            <th>S.No</th>
+            <th>Code</th>
+            <th>Type</th>
+            <th>Mount</th>
+            <th>Matter</th>
+        </tr>
+    `;
+
+    roundSizes.forEach((item) => {
+
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${item.sno}</td>
+            <td>${item.code}</td>
+            <td>${item.type}</td>
+            <td>${item.mount}</td>
+            <td>${item.matter}</td>
+        `;
+
+        row.onclick = function () {
+
+            selectedSize = item;
+
+            document.getElementById("dropdownBtn").innerText =
+                `${item.code} (${item.mount})`;
+
+            applyStampSize();
+
+            document.getElementById("stamp").style.display = "none";
+
+            updateGuideImage();
+
+            document.getElementById("previewCenterGuide")
+                .style.display = "flex";
+
+            list.style.display = "none";
+        };
+
+        table.appendChild(row);
+
+    });
+
+    list.appendChild(table);
+
+}
+
+
+
+function updatePreview() {
+
+    if (isStampGenerated) return;
+
+    const title =
+        document.getElementById("titleInput").value;
+
+    const additional =
+        document.getElementById("centerInput").value;
+
+    const sign =
+        document.getElementById("signInput").value;
+
+
+    // TOP CURVE TEXT
+    document.getElementById("topText").textContent =
+        title.toUpperCase();
+
+
+    // CENTER TEXT
+  document.getElementById("middleText").textContent =
+    additional.toUpperCase();
+
+
+    // BOTTOM CURVE TEXT
+    document.getElementById("bottomText").textContent =
+        sign.toUpperCase();
+
+
+    // AUTO FIT TEXT
+    adjustCircleText();
+    adjustBottomText();
+    adjustMiddleText();
+}
+
+function toggleDropdown(){
+
+    if(isStampGenerated){
+        return;
+    }
+
+    const list = document.getElementById("dropdownList");
+
+    if(list.style.display === "block"){
+        list.style.display = "none";
+    }
+    else{
+        list.style.display = "block";
+    }
+
+    renderDropdown();
+}
+function adjustBottomText() {
+
+    const bottom = document.getElementById("bottomCircleText");
+
+    let size = 8;
+
+    bottom.setAttribute("font-size", size);
+
+    while (
+        document.getElementById("bottomText").getComputedTextLength() > 90
+        && size > 5
+    ) {
+        size--;
+        bottom.setAttribute("font-size", size);
+    }
+}
+function applyStampSize(){
+
+    if(!selectedSize) return;
+
+    const parts = selectedSize.mount.split("x");
+
+document.getElementById("stamp").style.width = "220px";
+document.getElementById("stamp").style.height = "220px";
+
+    updateGuideImage();
+}
+function hidePreviewCenterGuide() {
+
+    const guide =
+        document.getElementById("previewCenterGuide");
+
+    if(guide){
+        guide.classList.add("hidden");
+    }
+}
+
+function showPreviewCenterGuide() {
+
+    const guide =
+        document.getElementById("previewCenterGuide");
+
+    if(guide){
+        guide.classList.remove("hidden");
+    }
+}
+function generateStamp() {
+
+    if (isStampGenerated) return;
+
+    const generateBtn = document.querySelector(".generate-btn");
+    const orderBtn = document.querySelector(".order-btn");
+    const stamp = document.getElementById("stamp");
+
+    updatePreview();
+
+    // Hide guide image
+    hidePreviewCenterGuide();
+
+    // Show stamp
+    stamp.style.display = "flex";
+
+    isStampGenerated = true;
+
+    lockUI();
+
+    // Hide Order button initially
+    if (orderBtn) {
+        orderBtn.style.display = "none";
+    }
+
+    html2canvas(stamp, {
+        backgroundColor: "#ffffff",
+        scale: 3
+    })
+    .then(canvas => {
+
+        const imgData = canvas.toDataURL("image/png");
+
+        return fetch("/save-stamp", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                image: imgData,
+                type: "Rounded"
+            })
+        });
+
+    })
+    .then(res => res.json())
+
+    .then(data => {
+
+        localStorage.setItem("savedImagePath", data.path);
+        localStorage.setItem("stampImage", data.path);
+
+        // Hide Generate button
+        if (generateBtn) {
+            generateBtn.style.display = "none";
+        }
+
+        // Show Order button
+        if (orderBtn) {
+            orderBtn.style.display = "flex";
+        }
+
+    })
+
+    .catch(err => {
+
+        console.error(err);
+
+        alert("Image save failed");
+
+        isStampGenerated = false;
+
+        stamp.style.display = "none";
+
+        showPreviewCenterGuide();
+
+        if (generateBtn) {
+            generateBtn.style.display = "flex";
+        }
+
+        if (orderBtn) {
+            orderBtn.style.display = "none";
+        }
+
+    });
+
+}
+function lockUI(){
+
+    // size button disable + style
+    const dropdownBtn = document.getElementById("dropdownBtn");
+    dropdownBtn.style.pointerEvents = "none";
+    dropdownBtn.classList.add("disabled-field");
+
+    // inputs disable + style
+    document.querySelectorAll("input, select").forEach(el => {
+        el.style.pointerEvents = "none";
+        el.classList.add("disabled-field");
+    });
+
+    const btn = document.querySelector(".preview-btn");
+    if (btn) {
+        btn.style.pointerEvents = "none";
+        btn.style.opacity = "0.5";
+    }
+}
+function resetStamp() {
+
+    isStampGenerated = false;
+
+    // Hide stamp
+    document.getElementById("stamp").style.display = "none";
+
+    // Clear inputs
+    document.getElementById("titleInput").value = "";
+    document.getElementById("centerInput").value = "";
+    document.getElementById("signInput").value = "";
+
+    // Clear preview
+    document.getElementById("topText").textContent = "";
+    document.getElementById("middleText").innerText = "";
+    document.getElementById("bottomText").textContent = "";
+
+    // Enable dropdown
+    const dropdownBtn = document.getElementById("dropdownBtn");
+    dropdownBtn.disabled = false;
+    dropdownBtn.style.pointerEvents = "auto";
+    dropdownBtn.classList.remove("disabled-field");
+
+    // Enable inputs
+    document.querySelectorAll("input, select").forEach(el => {
+        el.disabled = false;
+        el.style.pointerEvents = "auto";
+        el.classList.remove("disabled-field");
+    });
+
+    // Show Generate button again
+    const generateBtn = document.querySelector(".generate-btn");
+
+    if (generateBtn) {
+        generateBtn.style.display = "flex";
+        generateBtn.style.pointerEvents = "auto";
+        generateBtn.style.opacity = "1";
+    }
+
+    // Hide Order button
+    const orderBtn = document.querySelector(".order-btn");
+
+    if (orderBtn) {
+        orderBtn.style.display = "none";
+    }
+
+    // Show guide image
+    showPreviewCenterGuide();
+
+    // Keep stamp hidden
+    document.getElementById("stamp").style.display = "none";
+
+    // Close dropdown
+    document.getElementById("dropdownList").style.display = "none";
+
+    // Unlock Generate button
+    const previewBtn = document.querySelector(".preview-btn");
+
+    if (previewBtn) {
+        previewBtn.style.pointerEvents = "auto";
+        previewBtn.style.opacity = "1";
+    }
+}
+function saveOrderData(){
+
+    const img = localStorage.getItem("stampImage");
+
+    if (!img) {
+        alert("Please generate stamp first");
+        return false;
+    }
+
+    const size = document.getElementById("dropdownBtn").innerText;
+
+    const language =
+        document.getElementById("languageSelect")?.value || "english";
+
+    const stampHtml =
+        document.getElementById("stamp").outerHTML;
+
+    const orderData = {
+        type: "Rounded",
+        size: size,
+        language: language,
+        html: stampHtml,
+        image: img
+    };
+
+    localStorage.setItem("orderData", JSON.stringify(orderData));
+    return true;
+}
+
+function placeOrder() {
+    if (!saveOrderData()) return;
+    window.location.href = "/Order";
+}
+
+function hideGenerateBtn(){
+
+    const btn = document.querySelector(".generate-btn");
+
+    if(btn){
+        btn.remove();
+    }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    renderDropdown();
+
+    selectedSize = roundSizes[0];
+
+    document.getElementById("dropdownBtn").innerText =
+        `${selectedSize.code} (${selectedSize.mount})`;
+
+    applyStampSize();
+
+    updateGuideImage();
+
+    document.getElementById("stamp").style.display = "none";
+});
+
+function updateGuideImage(){
+
+    const guideImg =
+        document.getElementById("guidePreviewImage");
+
+    if(!selectedSize) return;
+
+    document.getElementById(
+        "previewCenterGuide"
+    ).style.display = "flex";
+
+    switch(selectedSize.code){
+
+        // 6330
+        case "6330":
+            guideImg.src="/images/26X26.png";
+            break;
+
+        // 6340
+        case "6340":
+            guideImg.src="/images/36X36.png";
+            break;
+
+        default:
+            guideImg.src="/images/26X26.png";
+    }
+}
+function adjustCircleText() {
+
+    const top = document.getElementById("topCircleText");
+
+    let size = 10;
+
+    top.setAttribute("font-size", size);
+
+    while (
+        document.getElementById("topText").getComputedTextLength() > 125
+        && size > 6
+    ) {
+        size--;
+        top.setAttribute("font-size", size);
+    }
+}
+
+function adjustMiddleText(){
+
+    const middle = document.getElementById("middleText");
+
+    let size = 20;
+
+    middle.style.fontSize = size + "px";
+
+    while (
+        middle.scrollWidth > middle.clientWidth &&
+        size > 10
+    ){
+        size--;
+        middle.style.fontSize = size + "px";
+    }
+}
+</script>

@@ -1,0 +1,58 @@
+@page
+@model Cosmos_Stamp.Pages.Admin.BirthdayModel
+@{
+    Layout = "_Layout";
+}
+
+<h2>Today's Birthdays 🎉</h2>
+
+<table border="1" cellpadding="10">
+<tr>
+    <th>Name</th>
+    <th>Phone</th>
+    <th>Action</th>
+</tr>
+
+@foreach (var item in Model.Users)
+{
+<tr>
+    <td>@item.Name</td>
+    <td>@item.Phone</td>
+    <td>
+
+    <form method="post">
+        @Html.AntiForgeryToken()
+
+        <input type="hidden"
+               name="phone"
+               value="@item.Phone" />
+
+        <button type="submit">
+            Send SMS Wish
+        </button>
+    </form>
+
+    <button type="button"
+            onclick="sendPush('@item.Phone')">
+        Send Push Wish
+    </button>
+
+</td>
+</tr>
+}
+</table>
+
+<script>
+function sendPush(token) {
+
+    fetch("/api/notification/send", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(token)
+    })
+    .then(res => res.text())
+    .then(data => alert("Sent"))
+}
+</script>
